@@ -1,8 +1,9 @@
-console.log("working!");
-
-
-
-let knightPosition = [1,0];
+class Step {
+    constructor (parent,coordinates) {
+        this.parent = parent || null;
+        this.coordinates = coordinates;  
+    }
+}
 
 function validMoves ([x,y]) {
 
@@ -17,7 +18,6 @@ function validMoves ([x,y]) {
     [x-1,y-2], 
     ];
 
-    console.dir(possibleMoves);
         
     const result = possibleMoves.filter(element => (
         (element[0] >= 0) && (element[1] >= 0) 
@@ -27,53 +27,66 @@ function validMoves ([x,y]) {
     return result;
 }
 
-console.dir (validMoves(knightPosition));
-
-
 function knightMoves (start, target) {
 
-if (start[0] === target[0] && start[1] === target[1]) {
-    return ('we are in a target square already')
-}
-let parent = null;
-let queue = [];
-queue.push (new Step(null,start));
+    if (start[0] === target[0] && start[1] === target[1]) {
+        return ('we are in a target square already')
+    }
+    let queue = [];
+    let found = null;
+    let visited = new Set();
+    visited.add(`${start[0]},${start[1]}`);
+    let current = null;
+    let next = null
+    queue.push (new Step(null,start));
 
-while (queue.length !== 0) {
-    if (queue[0].coordinates[0] === target[0] && queue[0].coordinates[1] === target[1]) {
-        console.log ("Destination reached !");
-        return queue[0];
-        } else {
-            parent = queue.shift();
-            let next = validMoves(parent);
+        while (queue.length !== 0) {
+            current = queue.shift();
+            next = validMoves(current.coordinates);
+
             next.forEach ((coordinates) => {
-                queue.push(new Step(parent, coordinates));
+                
+                let lastSquare = current.parent;
+
+                if (coordinates[0] === target[0] && coordinates[1] === target[1]) {
+                    found = current;
+                } else if (!visited.has(`${coordinates[0]},${coordinates[1]}`)) {
+                            visited.add(`${coordinates[0]},${coordinates[1]}`);
+                            queue.push(new Step(current, coordinates));
+                    }
+                
             })
-            
+
+            if (found) break;
+                
         }
-}
 
-
-
-
-
-let nextSteps = validMoves(start);
-nextSteps.forEach ((step) => {
-    new Step (parent,step)
-})
-
-while (nextSteps.length !== 0) {
-    if (nextSteps[0][0] === target[0] && nextSteps[0][1] === target[1]) {
-        return ("Destination reached !")
-    } else {
-        new Step
+    if (found) {
+        const path = getThePath(found);
+        console.log(`You made it in ${path.length - 1} moves!  Here's your path:`);
+        path.forEach(pos => console.log(pos));
+        return;
     }
-}
+
+    function getThePath (node) {
+
+        let path = [];
+        let currentStep = node;  
+
+        while (currentStep !== null) {
+            path.push(currentStep.coordinates);
+            currentStep = currentStep.parent;
+        }
+
+        path = path.reverse();
+        path.push(target);
+
+        return path;
+    }
+
+    console.log ('No possible path to the target!')
 }
 
-class Step {
-    constructor (parent,coordinates) {
-        this.parent = parent;
-        this.coordinates = coordinates;
-    }
-}
+let knightPosition = [0,0];
+let target = [7,7];
+const correctPath = knightMoves(knightPosition,target);
